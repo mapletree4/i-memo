@@ -1,33 +1,35 @@
 # iMemoプロジェクト
 
 ## 概要
-情報システム「〇〇」の簡単な説明をここに書く。
+備忘録のアプリケーションです
 
-## 機能
-- 機能1
-- 機能2
+## 前提条件
+- Windowsで稼働させる事
+  - Linuxで稼働させる場合はiMemo.batを参考に起動用シェルスクリプトを作成して下さい
+- PostgreSQLが稼働している事
+- JDK25が導入済みであり、jdkのパスがJAVA_HOMEに設定されている事
+  - JDK25が無い場合は[adoptium](https://adoptium.net/ja)等からJDK25をダウンロードして導入して下さい
+- PATHに%JAVA_HOME%\binが追加されている事
+- Gitが導入済みである事
 
-## 技術スタック
-- 言語 / フレームワーク
-- データベース
-- その他
+## 準備
+- cloneする<br>
+  `git clone https://github.com/mapletree4/i-memo.git`
+- i-memoフォルダに移動し、jreを作成する<br>
+  ```jre作成
+  cd i-memo
+  jlink --module-path jmods --add-modules java.base,java.compiler,java.desktop,java.instrument,java.management,java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,java.sql.rowset,jdk.jfr,jdk.unsupported --output .\jre
+  ```
+- PostgreSQLにデータベースを作成する<br>
+  `psql -U postgres -f createIMemoDB.sql`
+- jarファイルをビルドする<br>
+  `mvnw.cmd clean install -DskipTests=true`
 
-## ビルド
-### JDK準備
-- [adoptium](https://adoptium.net/ja)等からJava21のモジュールをダウンロードし、JDKを展開
-- 展開したJDKのパスを環境変数JAVA_HOMEとして指定
-### JDK準備
+## 稼働
+- i-memoフォルダのiMemo.batを実行する
+- ブラウザよりポート番号9080でアクセスする
+  `http://localhost:9080`
 
-## 実行前準備
-WindowsでC:\i-memoフォルダに作成する事を。
-### JRE作成
-- コマンドプロンプトを起動
-- JAVA_HOMEへ移動
-- 以下を実行してjreを作成
-`.\bin\jlink --module-path .\jmods --add-modules java.base --output C:\i-memo\jre`
-
-
-# 依存関係のインストール例
-npm install
-# または
-pip install -r requirements.txt
+## ご注意
+- セキュリティについての対応はしていません
+- 使用により生じる問題については責任を負いません
