@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="/img/favicon.png">
+    <link rel="stylesheet" href="/webjars/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/webjars/bootstrap-datepicker/css/bootstrap-datepicker.min.css">
+    <link rel="stylesheet" href="/css/top.css">
+    <script type="text/javascript" src="/webjars/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script type="text/javascript" src="/webjars/jquery/jquery.min.js"></script>
+    <script type="text/javascript" src="/webjars/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>
+    <script type="text/javascript" src="/webjars/bootstrap-datepicker/locales/bootstrap-datepicker.ja.min.js"></script>
+    <script type="text/javascript" src="/js/top.js"></script>
+</head>
+<body>
+    <div class="container mb-md-4">
+        <div class="row mb-2">
+            <div class="col">
+                <h1 class="pt-2">備忘録</h1>
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col">
+                <div class="card card-body well">
+                    <ul class="list-group ps-2">
+                        <li>未済メモの期限の背景色は以下の通り変化します
+                            <ul class="list-inline">
+                                <li class="list-inline-item">緑色・・・3日以上後</li>
+                                <li class="list-inline-item">黄色・・・3日未満</li>
+                                <li class="list-inline-item">赤色・・・期限超過</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered border-secondary">
+                        <thead>
+                            <tr class="table-primary">
+                                <th class="text-center" style="width:10%;">番号</th>
+                                <th class="text-center" style="width:64%;">メモ</th>
+                                <th class="text-center" style="width:10%;">期限</th>
+                                <th class="text-center" style="width:8%;">状態</th>
+                                <th class="text-center" style="width:8%;">削除</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="i : ${iMemoEntityList}" th:classappend="${i.done == 'T'}? 'table-dark'">
+                                <td class="text-center"><a th:href="@{/select/{num}(num=${i.num})}" th:text="${#numbers.formatInteger(i.num, 8)}"></a></td>
+                                <td class="text-start"th:utext="${i.body}"></td>
+                                <td th:unless="${i.done == 'T'}"
+                                    th:classappend="${i.offsetStatus == '0'}? 'table-success text-success' : (${i.offsetStatus == '1'}? 'table-warning text-secondary' : 'table-danger text-danger')"
+                                    class="text-end" th:text="${#dates.format(i.dueDate, 'yyyy/MM/dd')}"></td>
+                                <td th:if="${i.done == 'T'}" class="text-end" th:text="${#dates.format(i.dueDate, 'yyyy/MM/dd')}"></td>
+                                <td class="text-center" th:text="${i.done == 'T'? '済' : '未済'}"></td>
+                                <td class="text-center"><a th:if="${i.done == 'T'}" th:href="@{/delete/{num}(num=${i.num})}" class="btn btn-danger btn-sm"><small>実行</small></a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <hr>
+        <div class="row mb-1">
+            <div class="col">
+                [<a href="/index.html">フォーム初期化</a>]
+            </div>
+        </div>
+        <form th:action="@{/save}" th:object="${form}" method="post">
+            <div class="row mb-2">
+                <div class="col-md-1">
+                    <span class="form-control border border-0 bg-light text-muted fw-bold">番号</span>
+                </div>
+                <div class="col"><span th:text="*{num == null} ? '未採番' : *{#numbers.formatInteger(num, 8)}"></span></div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-1">
+                    <label for="body" class="form-control border border-0 bg-light text-muted fw-bold">メモ</label>
+                </div>
+                <div class="col-md-8">
+                    <textarea th:field="*{body}" class="form-control" rows="5"
+                        th:classappend="${#fields.hasErrors('body')}? 'is-invalid'">
+                    </textarea>
+                </div>
+                <div class="invalid col text-danger" th:errors="*{body}"></div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-1">
+                    <label for="dueDate" class="form-control border border-0 bg-light text-muted fw-bold">期限</label>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" th:field="*{dueDate}" class="form-control date"
+                        th:classappend="${#fields.hasErrors('dueDate')}? 'is-invalid'">
+                </div>
+                <div class="invalid col text-danger" th:errors="*{dueDate}"></div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-1">
+                    <label for="done" class="form-control border border-0 bg-light text-muted fw-bold">状態</label>
+                </div>
+                <div class="col">
+                    <div class="form-check form-check-inline">
+                        <label><input class="form-check-input" type="radio" th:field="*{done}" value="F">未済</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <label><input class="form-check-input" type="radio" th:field="*{done}" value="T">済</label>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" th:field="*{num}" th:value="*{num}">
+            <button type="submit" class="btn btn-primary">登録
+            </button>
+        </form>
+        <div class="row">
+            <small class="col fixed-bottom text-end">&copy;2026 <a href="/license.html#maple_tree4">maple_tree4</a>
+                Released under <a href="/license.html#open_source">Open-source licenses</a></small>
+        </div>
+    </div>
+</body>
+</html>
