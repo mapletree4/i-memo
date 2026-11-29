@@ -13,21 +13,21 @@
 - Gitが導入済みである事
 
 ## 準備
-- cloneする<br>
+- リポジトリをcloneする<br>
   `git clone https://github.com/mapletree4/i-memo.git`
-- i-memoフォルダに移動し、jreを作成する<br>
-  ```jre作成
-  cd i-memo
-  jlink --module-path jmods --add-modules java.base,java.compiler,java.desktop,java.instrument,java.management,java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,java.sql.rowset,jdk.jfr,jdk.unsupported --output .\jre
-  ```
+- i-memoフォルダに移動する<br>
+  `cd .\i-memo`
+- jreを作成する<br>
+  `jlink --module-path jmods --add-modules java.base,java.compiler,java.desktop,java.instrument,java.management,java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,java.sql.rowset,jdk.jfr,jdk.unsupported --output .\jre`
 - PostgreSQLにデータベースを作成する<br>
   `psql -U postgres -f createIMemoDB.sql`
 - jarファイルをビルドする<br>
   `mvnw.cmd clean install -DskipTests=true`
 
 ## 稼働
-- i-memoフォルダのiMemo.batを実行する
-- ブラウザよりポート番号9080でアクセスする
+- i-memoフォルダのiMemo.batを実行する<br>
+  `.\iMemo.bat`
+- ブラウザよりポート番号9080でアクセスする<br>
   `http://localhost:9080`
 
 ## ご注意
